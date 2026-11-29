@@ -54,8 +54,11 @@ Why not use AI to assign the labels:
     does not, so results stay comparable over time.
 """
 
+# Module-level constants: single-letter aliases for the five labels, so the tables below stay short.
 H, D, Q, F, N = "H", "D", "Q", "F", "N"
 
+# Hand-written label map for the operational (OLTP) database.
+# Outer key: "schema.table". Inner dict: column name -> label. dict(a=b) is shorthand for {"a": "b"}.
 _OLTP = {
     "core.branch": dict(branch_id=N, transit_number=N, branch_name=N, city=N, province=N),
     "core.customer": dict(
@@ -126,12 +129,15 @@ _OLTP = {
         verified_by_employee=N,
     ),
     "ops.support_ticket": dict(ticket_id=N, customer_id=N, opened_at=N, category=N, agent_notes=D),
+    # Legacy import table with cryptic column names (fld_01..fld_04): the labels here are the only record of what they hold.
     "ops.legacy_member_import": dict(
         import_row_id=N, fld_01=D, fld_02=H, fld_03=D, fld_04=N, imported_at=N
     ),
     "ops.fx_rate": dict(rate_date=N, currency_pair=N, rate=N),
 }
 
+# Labels for the analytical warehouse (bank_dw). Some columns are derived (e.g. birth_year, postal_fsa),
+# so their labels reflect the transformed value, not the source column.
 _OLAP = {
     "dw.dim_date": dict(date_key=N, full_date=N, year=N, quarter=N, month=N, day_of_week=N),
     "dw.dim_branch": dict(branch_key=N, transit_number=N, branch_name=N, city=N, province=N),
@@ -190,14 +196,17 @@ _OLAP = {
     ),
 }
 
+# Maps each database name (as it appears in the physical DB) to its label table.
 DATABASES = {"core_banking": _OLTP, "bank_dw": _OLAP}
 
 
 def labels() -> dict[tuple[str, str, str, str], str]:
     """{(database, schema, table, column): label}"""
+    # Flatten the nested dicts into one lookup keyed by a 4-tuple. Tuples are hashable, so they work as dict keys.
     out = {}
     for db, tables in DATABASES.items():
         for st, cols in tables.items():
+            # Split the "schema.table" key into its two parts.
             schema, table = st.split(".")
             for col, lab in cols.items():
                 out[(db, schema, table, col)] = lab
@@ -205,4 +214,6 @@ def labels() -> dict[tuple[str, str, str, str], str]:
 
 
 def is_positive(label: str) -> bool:
+    # A column counts as "should be flagged" only for High-risk (H) or Direct identifier (D).
+    # Quasi-identifiers, financial and not-personal columns are negatives for detection scoring.
     return label in (H, D)

@@ -63,12 +63,15 @@ import psycopg
 
 from poc import config
 
+# Source SQL for each warehouse table, plus the target column list.
+# Each value is a (sql, columns) tuple: the SELECT runs on the OLTP database and its output fills the named warehouse columns in order.
 EXTRACTS = {
     "dw.dim_branch": (
         """
         SELECT branch_id, transit_number, branch_name, city, province FROM core.branch""",
         ["branch_key", "transit_number", "branch_name", "city", "province"],
     ),
+    # Customer dimension. Derives a full name, birth year, age band, postal FSA (first 3 characters) and income band.
     "dw.dim_customer": (
         """
         SELECT customer_id, customer_id, first_name || ' ' || last_name, email,
@@ -96,6 +99,7 @@ EXTRACTS = {
             "closed_on",
         ],
     ),
+    # Consent history. Only the dates are kept (::date casts the timestamps to date).
     "dw.dim_consent": (
         """
         SELECT customer_id, purpose, granted, consent_type, captured_at::date, withdrawn_at::date
@@ -116,6 +120,8 @@ EXTRACTS = {
             "opened_on",
         ],
     ),
+    # Calendar dimension generated in SQL: one row per day from 2024-01-01 to 2026-12-31.
+    # generate_series makes the rows; to_char builds an integer key like 20240131.
     "dw.dim_date": (
         """
         SELECT to_char(d, 'YYYYMMDD')::int, d::date, EXTRACT(YEAR FROM d)::int, EXTRACT(QUARTER FROM d)::int,
@@ -123,6 +129,7 @@ EXTRACTS = {
         FROM generate_series('2024-01-01'::date, '2026-12-31'::date, interval '1 day') d""",
         ["date_key", "full_date", "year", "quarter", "month", "day_of_week"],
     ),
+    # Fact table: one row per transaction. JOIN ... USING (account_id) attaches the owning customer and branch.
     "dw.fact_transaction": (
         """
         SELECT t.transaction_id, to_char(t.txn_timestamp, 'YYYYMMDD')::int, t.account_id, a.customer_id, a.branch_id,
@@ -140,6 +147,7 @@ EXTRACTS = {
             "merchant_category",
         ],
     ),
+    # Marketing mart: customers with marketing-email consent, plus a segment label from income and age.
     "mart.marketing_campaign_audience": (
         """
         SELECT c.customer_id, c.first_name || ' ' || c.last_name, c.email,
@@ -152,6 +160,7 @@ EXTRACTS = {
         """,
         ["customer_key", "full_name", "email", "segment", "consent_marketing", "extracted_at"],
     ),
+    # AML mart: cash deposits of CAD 10,000 or more (the large-cash reporting threshold), with customer and branch details.
     "mart.aml_large_cash_txn": (
         """
         SELECT t.transaction_id, c.customer_id, c.first_name || ' ' || c.last_name, c.date_of_birth, c.occupation,
@@ -172,6 +181,7 @@ EXTRACTS = {
     ),
 }
 
+# Aggregate tables are built with SQL INSERT ... SELECT inside the warehouse, not copied from the OLTP database.
 AGGREGATES = {
     "mart.monthly_branch_activity": """
         INSERT INTO mart.monthly_branch_activity
@@ -181,6 +191,7 @@ AGGREGATES = {
 }
 
 # Column-level lineage published to OpenMetadata: target -> {target_col: [source "schema.table.col", ...]}
+# Each target column lists the source column(s) it is derived from; this is what the catalogue draws as lineage.
 LINEAGE = {
     "dw.dim_branch": {
         "branch_key": ["core.branch.branch_id"],
@@ -250,6 +261,7 @@ LINEAGE = {
     },
 }
 # Warehouse-internal lineage (same database)
+# Same format as LINEAGE, but the sources are warehouse tables rather than OLTP tables.
 DW_LINEAGE = {
     "mart.monthly_branch_activity": {
         "branch_key": ["dw.fact_transaction.branch_key"],
@@ -263,13 +275,17 @@ DW_LINEAGE = {
 
 
 def main() -> None:
+    # Open connections to the source (OLTP) and destination (warehouse). The parenthesised with-statement
+    # opens all three and closes them when the block exits, even if an error occurs.
     with (
         psycopg.connect(config.dsn("core_banking")) as src,
         psycopg.connect(config.dsn("bank_dw")) as dst,
         dst.cursor() as w,
     ):
+        # Empty every target table before reloading, so the load is a full refresh and not an append.
         w.execute("TRUNCATE " + ", ".join(list(EXTRACTS) + list(AGGREGATES)))
         for target, (sql, cols) in EXTRACTS.items():
+            # COPY is PostgreSQL's fast bulk-load protocol. The source SELECT streams rows into the target one at a time, so the full result is never held in memory.
             with src.cursor() as r, w.copy(f"COPY {target} ({', '.join(cols)}) FROM STDIN") as cp:
                 r.execute(sql)
                 n = 0
@@ -278,8 +294,10 @@ def main() -> None:
                     n += 1
             print(f"  {target:<36} {n:>7} rows")
         for target, sql in AGGREGATES.items():
+            # Aggregates are computed inside the warehouse. rowcount gives the number of rows the INSERT wrote.
             w.execute(sql)
             print(f"  {target:<36} {w.rowcount:>7} rows")
+        # Commit the whole load as one transaction, then refresh the planner statistics so later queries are well planned.
         dst.commit()
         w.execute("ANALYZE")
 

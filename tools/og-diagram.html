@@ -1,0 +1,146 @@
+<!doctype html>
+<!-- Source of site/og-image.png, the link-preview thumbnail. Render with: python tools/make_og_image.py -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; background: #fcfcfb; overflow: hidden; }
+  svg { display: block; font-family: -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; }
+  .eyebrow { font-size: 14px; font-weight: 600; letter-spacing: .08em; fill: #75736e; }
+  .title { font-size: 33px; font-weight: 700; fill: #0b0b0b; letter-spacing: -.01em; }
+  .group { fill: #f3f2ef; stroke: #e3e1dc; stroke-width: 1.5; }
+  .glabel { font-size: 13px; font-weight: 700; fill: #52514e; letter-spacing: .04em; }
+  .box { fill: #ffffff; stroke: #d6d3cc; stroke-width: 1.5; }
+  .box.ai { fill: #eaf2fc; stroke: #2a78d6; stroke-width: 2; }
+  .bt { font-size: 15.5px; font-weight: 700; fill: #0b0b0b; }
+  .bs { font-size: 12.5px; fill: #52514e; }
+  .res { font-size: 12.5px; font-weight: 700; fill: #0f7b3e; }
+  .lbl { font-size: 12px; fill: #75736e; font-style: italic; }
+  .flow { stroke: #52514e; stroke-width: 1.8; fill: none; }
+  .loop { stroke: #2a78d6; stroke-width: 1.8; fill: none; stroke-dasharray: 5 4; }
+  .db { fill: #ffffff; stroke: #52514e; stroke-width: 1.6; }
+  .big { font-size: 19px; font-weight: 700; fill: #2a78d6; }
+  .small { font-size: 12.5px; fill: #52514e; }
+  .foot { font-size: 15px; fill: #75736e; }
+  .url { font-size: 15px; font-weight: 700; fill: #2a78d6; }
+</style>
+</head>
+<body>
+<svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#52514e"/>
+    </marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2a78d6"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="6" fill="#2a78d6"/>
+
+  <!-- Header -->
+  <text class="eyebrow" x="48" y="52">PROOF OF CONCEPT · OPENMETADATA 2.0.5 · CANADA'S PIPEDA</text>
+  <text class="title" x="48" y="96">How AI-assisted governance runs on a fictional Canadian bank</text>
+
+  <!-- 1 · Bank -->
+  <rect class="group" x="48" y="132" width="210" height="392" rx="14"/>
+  <text class="glabel" x="66" y="158">1 · FICTIONAL BANK</text>
+  <path class="db" d="M78,190 v66 a75,13 0 0 0 150,0 v-66"/>
+  <ellipse class="db" cx="153" cy="190" rx="75" ry="13"/>
+  <text class="bt" x="153" y="230" text-anchor="middle">Core banking</text>
+  <text class="bs" x="153" y="250" text-anchor="middle">OLTP</text>
+  <line class="flow" x1="153" y1="276" x2="153" y2="318" marker-end="url(#a)"/>
+  <text class="lbl" x="163" y="302">nightly ETL</text>
+  <path class="db" d="M78,338 v66 a75,13 0 0 0 150,0 v-66"/>
+  <ellipse class="db" cx="153" cy="338" rx="75" ry="13"/>
+  <text class="bt" x="153" y="378" text-anchor="middle">Warehouse + marts</text>
+  <text class="bs" x="153" y="398" text-anchor="middle">OLAP</text>
+  <text class="small" x="153" y="458" text-anchor="middle">1,500 synthetic customers</text>
+  <text class="small" x="153" y="478" text-anchor="middle">with planted privacy defects</text>
+
+
+  <!-- 2 · OpenMetadata -->
+  <rect class="group" x="300" y="132" width="320" height="270" rx="14"/>
+  <text class="glabel" x="318" y="158">2 · OPENMETADATA</text>
+  <rect class="box" x="320" y="172" width="280" height="62" rx="9"/>
+  <text class="bt" x="336" y="198">Catalogue</text>
+  <text class="bs" x="336" y="219">schemas · profiles · column lineage</text>
+  <line class="flow" x1="460" y1="234" x2="460" y2="252" marker-end="url(#a)"/>
+  <rect class="box ai" x="320" y="254" width="280" height="62" rx="9"/>
+  <text class="bt" x="336" y="280" style="fill:#1d5fb0">AI auto-classification</text>
+  <text class="bs" x="336" y="301">Presidio + Canadian recognizers</text>
+  <line class="flow" x1="460" y1="316" x2="460" y2="334" marker-end="url(#a)"/>
+  <rect class="box" x="320" y="336" width="280" height="54" rx="9"/>
+  <text class="bt" x="336" y="359">PIPEDA as metadata</text>
+  <text class="bs" x="336" y="378">purpose · retention · sensitivity · owner</text>
+
+  <!-- 3 · People -->
+  <rect class="group" x="300" y="430" width="320" height="94" rx="14"/>
+  <text class="glabel" x="318" y="454">3 · ACCOUNTABLE PEOPLE</text>
+  <rect class="box" x="318" y="466" width="138" height="44" rx="9"/>
+  <text class="bt" x="387" y="485" text-anchor="middle" style="font-size:14px">Data steward</text>
+  <text class="bs" x="387" y="502" text-anchor="middle" style="font-size:11.5px">fixes wrong tags</text>
+  <rect class="box" x="464" y="466" width="138" height="44" rx="9"/>
+  <text class="bt" x="533" y="485" text-anchor="middle" style="font-size:14px">Privacy officer</text>
+  <text class="bs" x="533" y="502" text-anchor="middle" style="font-size:11.5px">approves terms</text>
+  <line class="loop" x1="460" y1="428" x2="460" y2="394" marker-end="url(#b)"/>
+  <text class="lbl" x="470" y="418" style="fill:#1d5fb0">review + feedback</text>
+
+  <!-- fan-out to controls -->
+  <path class="flow" d="M600,363 H645"/>
+  <path class="flow" d="M645,224 V472"/>
+  <line class="flow" x1="645" y1="224" x2="688" y2="224" marker-end="url(#a)"/>
+  <line class="flow" x1="645" y1="348" x2="688" y2="348" marker-end="url(#a)"/>
+  <line class="flow" x1="645" y1="472" x2="688" y2="472" marker-end="url(#a)"/>
+
+  <!-- 4 · Controls -->
+  <rect class="group" x="670" y="132" width="282" height="392" rx="14"/>
+  <text class="glabel" x="688" y="158">4 · PIPEDA CONTROLS</text>
+  <rect class="box" x="690" y="176" width="244" height="98" rx="9"/>
+  <text class="bt" x="706" y="203">Compliance tests</text>
+  <text class="bs" x="706" y="224">one per fair-information principle,</text>
+  <text class="bs" x="706" y="241">run against the real data</text>
+  <text class="res" x="706" y="262">✓ caught 5 / 5 planted defects</text>
+  <rect class="box" x="690" y="300" width="244" height="98" rx="9"/>
+  <text class="bt" x="706" y="327">Masked views + grants</text>
+  <text class="bs" x="706" y="348">catalogue tags enforced</text>
+  <text class="bs" x="706" y="365">inside the warehouse</text>
+  <text class="res" x="706" y="386">✓ 14 / 14 access checks</text>
+  <rect class="box" x="690" y="424" width="244" height="86" rx="9"/>
+  <text class="bt" x="706" y="451">AI assistant (MCP)</text>
+  <text class="bs" x="706" y="472">answers questions like "where</text>
+  <text class="bs" x="706" y="489">does a customer's e-mail flow?"</text>
+
+  <!-- to evidence -->
+  <line class="flow" x1="934" y1="224" x2="996" y2="224" marker-end="url(#a)"/>
+  <line class="flow" x1="934" y1="348" x2="996" y2="348" marker-end="url(#a)"/>
+  <line class="flow" x1="934" y1="467" x2="996" y2="467" marker-end="url(#a)"/>
+
+  <!-- 5 · Evidence -->
+  <rect class="group" x="998" y="132" width="154" height="392" rx="14"/>
+  <text class="glabel" x="1016" y="158">5 · EVIDENCE</text>
+  <text class="small" x="1016" y="200">Classification F1</text>
+  <text class="big" x="1016" y="226">0.783</text>
+  <text class="small" x="1016" y="248">out of the box</text>
+  <text class="big" x="1016" y="282">0.943</text>
+  <text class="small" x="1016" y="304">Canada-tuned</text>
+  <text class="big" x="1016" y="338">1.000</text>
+  <text class="small" x="1016" y="360">after steward review</text>
+  <line x1="1016" y1="384" x2="1134" y2="384" stroke="#d6d3cc" stroke-width="1.2"/>
+  <text class="small" x="1016" y="410">Every result is</text>
+  <text class="small" x="1016" y="428">committed to</text>
+  <text class="bt" x="1016" y="450" style="font-size:13.5px; font-family: ui-monospace, Menlo, monospace">poc/results/</text>
+  <text class="small" x="1016" y="480">Reproducible with</text>
+  <text class="small" x="1016" y="498">one command</text>
+
+  <!-- ingest arrow (drawn after the panels so it sits on top) -->
+  <line class="flow" x1="229" y1="204" x2="318" y2="204" marker-end="url(#a)"/>
+  <rect x="254" y="184" width="50" height="14" fill="#fcfcfb"/>
+  <text class="lbl" x="279" y="195" text-anchor="middle">ingest</text>
+
+  <!-- Footer -->
+  <text class="foot" x="48" y="586">Synthetic data only · fully open source</text>
+  <text class="url" x="1152" y="586" text-anchor="end">kshitijv97.github.io/ai-powered-data-governance</text>
+</svg>
+</body>
+</html>

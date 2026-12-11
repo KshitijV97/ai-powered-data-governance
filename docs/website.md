@@ -21,6 +21,7 @@ The project website is a single static page that presents the POC results to a g
 - One file, [`site/index.html`](../site/index.html): hand-written HTML, CSS and a small inline script. No build step, framework or external requests.
 - The script does two things: the light/dark theme toggle (remembered in `localStorage` when the browser allows it) and the tooltips on the F1 chart.
 - Colours are CSS custom properties on `:root`, redefined for dark mode. The layout works down to phone width without horizontal scrolling.
+- **Link preview.** Open Graph and Twitter-card tags point to [`site/og-image.png`](../site/og-image.png), a 1200×630 diagram of the POC that LinkedIn, Slack and X show when the link is shared. Its source is the SVG in [`tools/og-diagram.html`](../tools/og-diagram.html); after editing it (or when the headline numbers change), rerun `python tools/make_og_image.py`, which screenshots it with headless Chromium. LinkedIn caches previews: after deploying, refresh it with the [Post Inspector](https://www.linkedin.com/post-inspector/).
 
 ## How it is deployed
 
